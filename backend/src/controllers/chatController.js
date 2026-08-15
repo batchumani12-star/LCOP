@@ -40,6 +40,12 @@ async function getConversationById(req, res) {
       .populate("userId", "name email")
       .populate("productId", "name code price images");
     if (!conversation) return error(res, 404, "Conversation not found");
+    
+    // Check if user has permission: user owns it or admin is assigned to it
+    const isOwner = conversation.userId._id.toString() === req.user._id.toString();
+    const isAssignedAdmin = conversation.adminId && conversation.adminId.toString() === req.user._id.toString();
+    if (!isOwner && !isAssignedAdmin) return error(res, 403, "Access denied");
+    
     return success(res, 200, "Conversation fetched", { conversation });
   } catch (err) {
     return error(res, 500, "Failed to fetch conversation", err.message);
@@ -48,6 +54,14 @@ async function getConversationById(req, res) {
 
 async function getMessages(req, res) {
   try {
+    const conversation = await Conversation.findById(req.params.id);
+    if (!conversation) return error(res, 404, "Conversation not found");
+    
+    // Check if user has permission
+    const isOwner = conversation.userId.toString() === req.user._id.toString();
+    const isAssignedAdmin = conversation.adminId && conversation.adminId.toString() === req.user._id.toString();
+    if (!isOwner && !isAssignedAdmin) return error(res, 403, "Access denied");
+    
     const messages = await Message.find({ conversationId: req.params.id }).sort({ createdAt: 1 });
     return success(res, 200, "Messages fetched", { messages });
   } catch (err) {
@@ -57,6 +71,14 @@ async function getMessages(req, res) {
 
 async function sendMessage(req, res) {
   try {
+    const conversation = await Conversation.findById(req.params.id);
+    if (!conversation) return error(res, 404, "Conversation not found");
+    
+    // Check if user has permission
+    const isOwner = conversation.userId.toString() === req.user._id.toString();
+    const isAssignedAdmin = conversation.adminId && conversation.adminId.toString() === req.user._id.toString();
+    if (!isOwner && !isAssignedAdmin) return error(res, 403, "Access denied");
+    
     const { message, messageType = "TEXT" } = req.body;
     if (!message) return error(res, 400, "Message content is required");
     const msg = await Message.create({
