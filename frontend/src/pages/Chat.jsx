@@ -20,9 +20,22 @@ export default function Chat() {
         setConversations(list.data.data.conversations);
 
         if (conversationId) {
-          const convRes = await api.get(`/conversations/${conversationId}`);
-          setConversation(convRes.data.data.conversation);
-          setProduct(convRes.data.data.conversation.productId);
+          try {
+            const convRes = await api.get(`/conversations/${conversationId}`);
+            setConversation(convRes.data.data.conversation);
+            setProduct(convRes.data.data.conversation.productId);
+          } catch (convErr) {
+            const status = convErr.response?.status;
+            const msg = convErr.response?.data?.message || "Conversation not found";
+            if (status === 403) {
+              toast.error("You don't have access to this conversation");
+            } else if (status === 404) {
+              toast.error("Conversation not found");
+            } else {
+              toast.error(msg);
+            }
+            console.error("Conversation fetch error:", convErr.response?.data);
+          }
         } else if (productId) {
           const prodRes = await api.get(`/products/${productId}`);
           setProduct(prodRes.data.data.product);
@@ -31,6 +44,7 @@ export default function Chat() {
         }
       } catch (err) {
         toast.error(err.response?.data?.message || "Could not start chat");
+        console.error("Chat init error:", err.response?.data || err.message);
       } finally {
         setLoading(false);
       }
