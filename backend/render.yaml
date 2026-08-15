@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: lcop-backend
+    env: node
+    plan: free
+    repo: https://github.com/batchumani12-star/LCOP
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # NOTE: set these in Render dashboard — do NOT commit secrets to git
+      # - key: MONGO_URI
+      #   value: <set in Render>
+      # - key: JWT_SECRET
+      #   value: <set in Render>
+      # - key: CLIENT_URL
+      #   value: <set in Render>
+      - key: NODE_ENV
+        value: production
