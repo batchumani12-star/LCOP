@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import api from "../../services/api";
 import { LayoutDashboard, Package, Users, MessagesSquare, FileStack } from "lucide-react";
+import useAdminNotifications from "../../hooks/useAdminNotifications";
 
 const navItems = [
   ["/admin/dashboard", "Dashboard", LayoutDashboard],
@@ -13,6 +14,7 @@ const navItems = [
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
+  useAdminNotifications();
 
   useEffect(() => {
     async function loadStats() {

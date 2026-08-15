@@ -43,6 +43,21 @@ function initChatSocket(io) {
         });
         await Conversation.findByIdAndUpdate(conversationId, { lastMessageAt: new Date() });
         io.to(`conversation:${conversationId}`).emit("message:new", saved);
+        
+        // Notify assigned admin of new message
+        const conversation = await Conversation.findById(conversationId).populate("adminId", "_id");
+        if (conversation?.adminId) {
+          const adminUserId = conversation.adminId._id.toString();
+          const adminSocket = onlineUsers.get(adminUserId);
+          if (adminSocket) {
+            io.to(adminSocket).emit("admin:notification", {
+              type: "new_message",
+              conversationId: conversationId,
+              userId: conversation.userId,
+              message: `New message in conversation ${conversationId}`,
+            });
+          }
+        }
       } catch (err) {
         socket.emit("message:error", { error: err.message });
       }
