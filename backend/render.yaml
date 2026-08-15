@@ -5,8 +5,9 @@ services:
     plan: free
     repo: https://github.com/batchumani12-star/LCOP
     branch: main
+    rootDir: backend
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: node src/server.js
     healthCheckPath: /api/health
     envVars:
       # NOTE: set these in Render dashboard — do NOT commit secrets to git
